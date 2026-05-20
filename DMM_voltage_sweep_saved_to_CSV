@@ -1,0 +1,31 @@
+import pyvisa
+import pandas as pd
+import time
+
+rm = pyvisa.ResourceManager()
+dmm = rm.open_resource('USB0::0x2A8D::0x1301::MY60055795::INSTR')
+dmm.timeout = 5000
+
+try:
+    dmm.write('CONF:VOLT:DC')
+    results = []
+
+    for i in range(10):
+        voltage = dmm.query('READ?')
+        voltage = float(voltage.strip())
+        timestamp = time.strftime('%H:%M:%S')
+
+        results.append({'Time': timestamp, 'Voltage (V)': voltage})
+        print(f"Reading {i+1}: {voltage:.4f} V at {timestamp}")
+        time.sleep(1)
+
+    # Save to CSV ONCE, after the loop finishes
+    df = pd.DataFrame(results)
+    df.to_csv('voltage_measurements.csv', index=False)
+    print("Voltage measurements saved to voltage_measurements.csv")
+
+finally:
+    # This ALWAYS runs, even if the script crashes midway
+    dmm.close()
+    rm.close()
+    print("Instrument connection closed.")

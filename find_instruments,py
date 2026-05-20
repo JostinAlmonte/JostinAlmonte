@@ -1,0 +1,10 @@
+
+import pyvisa
+
+
+rm = pyvisa.ResourceManager()
+instruments = rm.list_resources()
+
+print("Here are all devices connected to the computer:")
+for inst in instruments:
+    print("-", inst)
